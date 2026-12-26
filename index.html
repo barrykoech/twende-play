@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no,viewport-fit=cover">
+<title>Twende · Westlands to Kikuyu</title>
+<meta name="description" content="Drive a Kenyan matatu or BMW M3 from Westlands to Kikuyu on Waiyaki Way. Play in your browser.">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Twende · Westlands to Kikuyu">
+<meta property="og:description" content="Drive through Nairobi in daylight, rain or after dark.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://barrykoech.github.io/twende-play/">
+<meta property="og:image" content="https://barrykoech.github.io/twende-play/westlands.jpg">
+<meta property="og:image:width" content="1440">
+<meta property="og:image:height" content="810">
+<meta property="og:image:alt" content="Driving the RADI matatu through Westlands in Twende">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="hud.058cc2d92c4923f0.css">
+<link rel="modulepreload" fetchpriority="high" href="three.9b973601fa9b39f3.js">
+<link rel="modulepreload" fetchpriority="high" href="drive.eef09a210895239b.js">
+<link rel="preload" href="people.87f7b00b35e29d87.bin" as="fetch" crossorigin>
+<link rel="preload" href="traffic.90ffd59f80c307c9.bin" as="fetch" crossorigin>
+<link rel="preload" href="matatus.235dd6d3894e684e.bin" as="fetch" crossorigin>
+<link rel="preload" href="lighting.4be5d964e4bf81e4.bin" as="fetch" crossorigin>
+<link rel="preload" href="world.14f09fbdfaeae904.bin" as="fetch" crossorigin fetchpriority="high">
+<link rel="preload" href="sound.f732ac6cabb98733.bin" as="fetch" crossorigin></head>
+<body>
+<canvas id="game" aria-label="3D drive on Waiyaki Way"></canvas>
+<div id="cover"><div class="logo">TWENDE</div><p id="loading" role="status">Loading Westlands…</p><progress id="download" aria-label="Loading game" max="100"></progress></div>
+<section id="wreck" aria-labelledby="wasted" role="dialog" aria-modal="true" hidden>
+<h1 id="wasted">WASTED</h1>
+<div><span id="impactDetails"></span><button id="retry" aria-keyshortcuts="R Enter">Drive again <kbd>R</kbd></button></div>
+</section>
+<section id="garageMenu" aria-label="Set up a new drive" hidden>
+ <div class="driveShell">
+  <h1 class="logo">TWENDE</h1>
+  <button id="menuSound" aria-label="Game sound" aria-pressed="true"></button>
+  <div class="driveSetup">
+   <div class="routeTitle"><h2>Waiyaki Way</h2><span id="tripDistance" aria-live="polite"></span></div>
+   <div class="routeFields">
+    <label><span>Start location</span><select id="tripFrom"></select></label>
+    <label><span>Destination</span><select id="tripTo"><option value="west">Kikuyu Bus Park</option><option value="east">GTC Towers</option></select></label>
+   </div>
+   <div class="chooseWeather" role="group" aria-label="Conditions">
+    <h3>Conditions</h3>
+    <button data-sky="day">Daylight</button><button data-sky="rain">Rain</button><button data-sky="night">Night</button>
+   </div>
+  </div>
+  <div class="chooseRide" role="group" aria-label="Vehicle">
+   <button id="prevRide" aria-label="Previous vehicle" aria-keyshortcuts="ArrowLeft"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+   <div class="rideLabel" aria-live="polite"><strong id="rideTitle"></strong><span id="rideType"></span></div>
+   <button id="nextRide" aria-label="Next vehicle" aria-keyshortcuts="ArrowRight"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+   <div id="rideTracks"></div>
+  </div>
+  <div class="beginDrive">
+   <button id="startDrive" aria-keyshortcuts="Enter">Start drive <svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+   <span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.25"/><path d="M3 11q9-3 18 0m-18 0q9 2 8 10m10-10q-9 2-8 10"/></svg> Driving assist off</span>
+  </div>
+ </div>
+</section>
+
+<main id="hud">
+<div id="timing" hidden><b id="fps">…</b> FPS <span id="frameTime"></span></div>
+<div class="top">
+<div id="nav"><div id="navicon"></div><div><div id="maneuver">Westlands roundabout</div><div id="sub">Westlands</div></div></div>
+<div id="toolbar">
+<button class="round" id="quickVehicle" title="V change vehicle · B BMW M3 E30" aria-label="Change vehicle and restart here"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="16" rx="4"/><path d="M4 12h16M8 16h1m6 0h1M7 19v2m10-2v2M8 6h8"/></svg></button>
+<button class="round" id="cruise" title="Auto drive (J)" aria-label="Auto drive" aria-pressed="false"></button>
+<button class="round" id="camera" title="Change camera (C)" aria-label="Change camera"></button>
+<button class="round" id="conditions" title="Change light and weather (T)" aria-label="Change light and weather"></button>
+<button class="round" id="sound" title="Game sound (M)" aria-label="Game sound" aria-pressed="false"></button>
+<button class="round" id="mapToggle" title="Route and checkpoints (Tab)" aria-label="Route and checkpoints"></button>
+<button class="round" id="pause" title="Pause and settings (Esc)" aria-label="Pause and settings"></button>
+</div></div>
+<div id="progress"><div class="routeLabel"><span id="destination">Kikuyu Bus Park</span><span id="remaining"></span></div><div class="line"><div id="fill"></div></div></div>
+<div id="line105"><div class="svc"><strong id="stageName"></strong><span id="aboard"></span></div><div id="stageAction"></div><div id="serviceBar"></div></div>
+<div class="bottom">
+<button id="mapBtn" aria-label="Open route and checkpoints" title="Route map (Tab)"><canvas id="mini" width="490" height="490"></canvas><div id="locality"></div></button>
+<div id="meter">
+<div id="signals" role="group" aria-label="Signal the driver ahead">
+<button id="horn" title="Horn (H) · Ask to pass" aria-label="Sound horn" aria-keyshortcuts="H"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10c4 0 6-1 8-4v12c-2-3-4-4-8-4M16 5v14M8 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM20 8l1.5-1.5M20 12h2M20 16l1.5 1.5"/></svg>Horn<kbd>H</kbd></button>
+<button id="flash" title="Flash high beams for 0.5 s (G) · Ask to pass" aria-label="Flash headlights" aria-keyshortcuts="G"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5c4 0 10 2 10 7s-6 7-10 7c-2 0-2-14 0-14ZM2 6h5M2 10h5M2 14h5M2 18h5"/></svg>Flash<kbd>G</kbd></button>
+<button id="engineLight" title="Reduced power · Repair and return to lane (R)" aria-keyshortcuts="R" hidden><svg viewBox="0 0 28 24" aria-hidden="true"><path d="M5 10h3l3-4h7l3 4h2v4l3-3v9l-3-3v3H10l-3-3H5zM10 3h9m-4 0v3M2 10v8m0-4h3"/></svg><span><strong>Check engine</strong><small>Power loss · Repair</small></span></button>
+<span id="signalStatus" role="status" hidden></span>
+</div>
+<canvas id="dial" width="480" height="20"></canvas><div id="speed">0</div><div id="unit">KM/H</div><div id="gear">N</div></div>
+</div>
+<div id="hint"><span><kbd>W</kbd> Gas</span><span><kbd>A</kbd> <kbd>D</kbd> Steer</span><span><kbd>S</kbd> Brake</span><span><kbd>J</kbd> Auto drive</span><span><kbd>V</kbd> Change vehicle</span></div>
+<div id="tag" hidden></div><div id="notice" hidden></div>
+<button id="recover" hidden>Obstacle · Reverse or tap to recover</button><button hidden id="reveal" title="Show the location and map (N)">Reveal location</button>
+<div id="touch"><div><button data-key="KeyA" aria-label="Steer left">❮</button><button data-key="KeyD" aria-label="Steer right">❯</button></div><div><button data-key="Space" id="slide" aria-label="Handbrake">HAND<br>BRAKE</button><button data-key="KeyS">BRAKE</button><button id="gas" data-key="KeyW">GAS</button></div></div>
+</main>
+<div id="exposure" role="group" aria-label="The Mall · Street camera" hidden><button data-light="day">Daylight</button><button data-light="rain">Rain</button><button data-light="night">Night</button><button id="backToCar" title="Back to driving (L)">Drive ↗</button></div>
+<dialog id="menu"><div class="dtop"><div class="logo">TWENDE</div><small id="mode">PAUSED</small></div>
+<h1 id="headline">Westlands to Kikuyu</h1><p id="blurb"></p>
+<canvas id="overview" width="960" height="286"></canvas>
+<div id="compare"><span id="placeLabel"></span><button id="studyView" title="Inspect The Mall from Ring Road (L)">View The Mall</button><a id="photoRef" hidden target="_blank" rel="noopener noreferrer"></a><a id="street" target="_blank" rel="noopener noreferrer" title="View the nearest available Google Street View panorama online">Compare in Street View ↗</a></div>
+<section id="select"><div class="checkpoint-head"><small>JUMP TO A CHECKPOINT</small><button id="mystery" title="Start at a random checkpoint with navigation hidden">Guess the location</button></div><div id="jumps"></div></section>
+<div class="drow" id="settings"><button id="vehicle" class="alt" title="Switch vehicle and restart at your current location"></button><button id="direction" class="alt"></button><button class="alt" id="rain" title="Cycle daylight, rain and night (T)"></button><button class="alt" id="guidance" title="Toggle map and route guidance (N)"></button><button class="alt" id="assist"></button><button class="alt" id="quality"></button><button class="alt" id="motionBlur" title="Motion blur on High graphics"></button><button class="alt" id="bumps" aria-pressed="true" title="Estimated positions near Nairobi School, Kangemi, Kinoo and Regen">Approximate speed bumps · On</button><button class="alt" id="showFps" aria-pressed="false" aria-keyshortcuts="I">Show FPS</button></div>
+<div class="drow"><button class="alt" id="newDrive">New drive</button><button class="alt" id="reset">Restart drive</button><button class="primary" id="resume">Resume</button></div>
+<details id="tips"><summary>Controls &amp; driving guide</summary>
+High graphics includes temporal smoothing, contact shadows, reflections, bloom and optional motion blur. Low graphics reduces resolution and skips the extra screen effects. Wheel movement follows grass, dirt, paving and road damage. Potholes are simulated. Optional speed bumps mark reported areas with estimated positions.<br><br>H sound the horn · G flash high beams for half a second · Both ask traffic ahead to give way when clear. B drive the BMW M3 E30 · V change vehicle at your position and restart passenger service · W / ↑ accelerate · S / ↓ brake, then hold to reverse · A D / ← → steer · Space handbrake · N show or hide navigation · T cycle daylight, rain and night · I frame rate and frame times · L inspect The Mall in the Westlands section and return to your vehicle · Q / E look left or right · R repair and recover · Severe impacts can end the drive. R or Enter to drive again · C chase, bonnet, rally or cockpit view · J auto drive · M audio · Tab map · F fullscreen · Esc pause. On touch, slide one thumb to steer and hold a pedal with the other. Tap Pause and Show FPS to check frame rate.<br><br>Choose Guess the location for a random start with the map hidden. Press N or tap Reveal location to check where you are.<br><br>Stop at the left kerb beside a stage for 4 seconds to let passengers alight and board. The amber dots on the map show the stages. J runs the service automatically. Follow the lime line on the map. Driving assist follows bends and slows for traffic. New drives start with assist off. You control steering, acceleration and braking. Drive over low kerbs and onto verges or side roads. Grass and dirt reduce grip. Hold a steering key to cross the verge even with assist on. Turn back onto the route to continue. Reverse away from a solid wall or press R to recover. Collisions slow the vehicles. Severe damage reduces power until repaired. Auto drive controls steering and speed until you touch a driving key. The most detail is along the mapped route.</details>
+<details><summary>Map sources &amp; credits</summary>Route and nearby buildings © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> under <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>, via <a href="https://project-osrm.org/">OSRM</a> and <a href="https://openfreemap.org/">OpenFreeMap</a>. Vector schema © OpenMapTiles, CC BY 4.0. The <a href="https://www.openstreetmap.org/way/1595340461">Gitaru loop</a> is treated as open for simulation. Lane counts, road offsets and selected landmarks use OpenStreetMap data. Street-level references include <a href="https://kartaview.org/details/1159059/1471" target="_blank" rel="noopener">KartaView contributors</a> and local photography. Westlands street references include <a href="https://www.mapillary.com/app/?pKey=2134571237367688" target="_blank" rel="noopener">bmitto on Mapillary</a>. The streets and signs are approximations.<br><br><a href="https://sketchfab.com/3d-models/free-bmw-m3-e30-ac3c7013434e403e8faff87948caf422" target="_blank" rel="noopener">[FREE] BMW M3 E30</a> by Martin Trafas (Bexxie) · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Adapted geometry, textures and materials, animated wheels, lighting and Kenyan plates.<br><br><a href="https://sketchfab.com/3d-models/kenyan-bus-nganya-ba7429ec5c534804bcf02f88f631dd8b">Kenyan Bus/ nganya</a> by oluocharnold2005, <a href="https://sketchfab.com/3d-models/low-poly-2013-toyota-hiace-f83b4ed4d8534efb81def77b6c1b642d">2013 Toyota HiAce</a> by Alvin.Woodly and <a href="https://sketchfab.com/3d-models/toyota-hilux-low-poly-87dc5e8d45724fe6b4b68b1f432976fc">Toyota Hilux</a> by sebodeweb · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Adapted meshes, liveries, lighting, plates and animation.<br><br>HDR lighting adapted from CC0 sky and city panoramas by Greg Zaal with sky edits by Jarod Guest at <a href="https://polyhaven.com/">Poly Haven</a>. Sources and processing notes are in the file credits.<br><br>Crowd audio adapted from <a href="https://soundbible.com/2163-Party-Crowd.html">Party Crowd</a> by Daniel Simion, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Edited, filtered and looped.<br><br>Pedestrians from <a href="https://github.com/memoriesrohit/avatar-studio">Avatar Studio</a> and the Microsoft Rocketbox Avatar Library © 2020 Microsoft, MIT. Three additional AI-generated cars from <a href="https://mint.gg/free-3d-models">Mint</a>, CC0.<br><br> The optional comparison link opens Google Maps online. For play only. <br><br>Elevation smoothed for play via <a href="https://open-meteo.com/en/docs/elevation-api">Open-Meteo</a>, produced using Copernicus WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. Three.js r170 · Inter and Barlow Condensed, SIL OFL. Full notices in file source.</details>
+</dialog>
+<script>window.addEventListener('error',function(){document.getElementById('loading').textContent='Could not start the drive. Open in a current browser with WebGL 2 enabled.'})</script>
+<script>window.twendePacks=[{"id":"bmw","size":5237992,"url":"bmw.8716f2f7d36f9cd0.bin"},{"id":"people","size":2868648,"url":"people.87f7b00b35e29d87.bin"},{"id":"traffic","size":3122904,"url":"traffic.90ffd59f80c307c9.bin"},{"id":"matatus","size":1048608,"url":"matatus.235dd6d3894e684e.bin"},{"id":"lighting","size":1297328,"url":"lighting.4be5d964e4bf81e4.bin"},{"id":"world","size":872920,"url":"world.14f09fbdfaeae904.bin"},{"id":"sound","size":384048,"url":"sound.f732ac6cabb98733.bin"}]</script>
+<script type="module" src="drive.eef09a210895239b.js"></script>
+</body></html>
+
+<!--
+The MIT License
+
+Copyright © 2010-2024 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter) Inter-Italic[opsz,wght].ttf: Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-ThinItalic.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-ExtraLight.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-ExtraLightItalic.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-Light.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-LightItalic.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-Regular.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-Italic.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-Medium.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-MediumItalic.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-SemiBold.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-SemiBoldItalic.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-Bold.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-BoldItalic.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-ExtraBold.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-ExtraBoldItalic.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-Black.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-BlackItalic.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+# Westlands environment lighting
+
+Three HDR light probes use 1K HDR panoramas by Greg Zaal at [Poly Haven](https://polyhaven.com/license). Jarod Guest made the sky edits for Kloppenheim 07. The assets are [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+
+| Use | Source |
+| --- | --- |
+| Daylight sky | [Kloofendal 48d Partly Cloudy](https://polyhaven.com/a/kloofendal_48d_partly_cloudy) |
+| Overcast sky | [Kloofendal Overcast (Pure Sky)](https://polyhaven.com/a/kloofendal_overcast_puresky) |
+| Night sky | [Kloppenheim 07 (Pure Sky)](https://polyhaven.com/a/kloppenheim_07_puresky) |
+| Daytime and wet street light reflected from below | [Potsdamer Platz](https://polyhaven.com/a/potsdamer_platz) |
+| Nighttime reflections from street and building lights | [Shanghai Bund](https://polyhaven.com/a/shanghai_bund) |
+
+These are lighting references from outside Kenya. The game draws its own local buildings and terrain at the horizon. Only reflected light uses the softened urban samples. In rain the nearby street and vehicle reflections still come from the live scene.
+
+## Conversion
+
+The three offline panoramas in `lighting.json` are ready for the normal build. To recreate this file, download the 1K Radiance HDR versions above, using the asset IDs as filenames without the `_1k` suffix. The source directory should contain `kloofendal_48d_partly_cloudy.hdr`, `kloofendal_overcast_puresky.hdr`, `kloppenheim_07_puresky.hdr`, `potsdamer_platz.hdr` and `shanghai_bund.hdr`. Run `node hdr/prepare.cjs /path/to/source` from the project directory with the Three.js dependency installed.
+
+The script aligns the sun to the game's light direction, adjusts exposure and white balance, reduces direct solar energy already represented by the directional light and blends the lower hemisphere into a diffuse street return. Logarithmic channel encoding preserves highlights above display white. The runtime recovers a linear half-float texture and generates a prefiltered roughness map once per weather condition. The cabin and street share each result.
+
+# City audio
+
+The voices use an excerpt of [Party Crowd](https://soundbible.com/2163-Party-Crowd.html) by Daniel Simion, under [Creative Commons Attribution 3.0](https://creativecommons.org/licenses/by/3.0/). Twende uses this recording for indistinct crowd conversation. It is a general crowd recording with no verified Nairobi location.
+
+The excerpt was downmixed to mono, resampled to 16 kHz, high-pass filtered, crossfaded into a loop and encoded with logarithmic companding. The two sides of the road use different playback offsets, levels, filtering and rates. The mix follows waiting and moving pedestrians, including passengers getting on and off matatus. The sample is embedded in `city-crowd.js` for offline playback.
+
+The traffic engines, passing tyre noise, footsteps and horns use Web Audio synthesis. The active mix follows vehicle speed, size, position, overtaking, braking, passenger stops, camera and weather.
+
+# Third-party notices
+
+## Microsoft Rocketbox Avatar Library
+
+The characters in `models/` and their animations are derived from the Microsoft Rocketbox Avatar Library (https://github.com/microsoft/Microsoft-Rocketbox), used under the MIT licence:
+
+```
+MIT License
+
+Copyright (c) 2020 Microsoft
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+```
+
+# Westlands pedestrians
+
+The five rigged GLB files are from [Avatar Studio](https://github.com/memoriesrohit/avatar-studio/tree/main/models). The [upstream notice](https://github.com/memoriesrohit/avatar-studio/blob/main/THIRD_PARTY_NOTICES.md) identifies the characters and animation as derivatives of the [Microsoft Rocketbox Avatar Library](https://github.com/microsoft/Microsoft-Rocketbox#november-2020-license-update), copyright 2020 Microsoft, MIT. Include [the MIT notice](THIRD_PARTY_NOTICES.md) with copies of the game.
+
+* [andre_casual.glb](https://raw.githubusercontent.com/memoriesrohit/avatar-studio/main/models/andre_casual.glb)
+* [aisha_formal.glb](https://raw.githubusercontent.com/memoriesrohit/avatar-studio/main/models/aisha_formal.glb)
+* [marcus_formal.glb](https://raw.githubusercontent.com/memoriesrohit/avatar-studio/main/models/marcus_formal.glb)
+* [olivia_smart.glb](https://raw.githubusercontent.com/memoriesrohit/avatar-studio/main/models/olivia_smart.glb)
+* [priya_casual.glb](https://raw.githubusercontent.com/memoriesrohit/avatar-studio/main/models/priya_casual.glb)
+
+Twende uses six wardrobe combinations across the five models. The offline converter fits the T-shirt hem, packs the original base colour and normal maps into WebP atlases, adapts colouring, quantizes mesh attributes and samples the walk, idle, conversation, wave, phone and thinking animations. A palm position track keeps the separately modelled handsets and shopping bags attached to the hand. Beyond 38 m a second triangle index stream generated with meshoptimizer keeps the original vertex and animation data. The in-game shader interpolates those poses on the original skinned geometry and varies fabric colours. The same rig positions pedestrians on the footway, at the stage and while entering and leaving the bus. These fictional avatars do not represent particular residents.
+
+## Rebuilding and checking
+
+The generated crowd.json contains the complete runtime data. To regenerate, use the five GLBs in people3d/ and install Python 3 with Pillow including WebP support. From the source directory run the following commands. The cars3d dependencies provide meshoptimizer 0.25.0.
+
+```sh
+npm ci
+npm ci --prefix cars3d
+node people3d/pack.cjs
+BUILD_TEST_FILE=glb/people.html node build.cjs test
+node people3d/check.cjs glb/people.html glb/people/check
+node bustle-check.cjs glb/people.html glb/people/bustle
+```
+
+The final command needs playwright-core and local Chrome. Set CHROME_BIN to your browser executable on other platforms. It checks crowd instancing and captures close-ups for boarding and footway inspection. No third-party model requests occur when playing.
+
+# Matatu models
+
+The simulator includes two downloaded Sketchfab GLBs. Both are offered by their authors under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/).
+
+- [Kenyan Bus/ nganya](https://sketchfab.com/3d-models/kenyan-bus-nganya-ba7429ec5c534804bcf02f88f631dd8b) by [oluocharnold2005](https://sketchfab.com/oluocharnold2005) is the basis of the RADI, DUNDA and Waiyaki Travellers buses. The artist describes it as a model of a Kenyan Isuzu NQR bus. The original has no interior or livery.
+- [Low Poly 2013 Toyota HiAce](https://sketchfab.com/3d-models/low-poly-2013-toyota-hiace-f83b4ed4d8534efb81def77b6c1b642d) by [Alvin.Woodly](https://sketchfab.com/Alvin.Woodly) is used for the Kikuyu and Kinoo shuttles.
+
+Adaptations include orientation, dimensions, compressed geometry, reshaped tyres and UV coordinates for the simulator’s Kenyan route artwork, wheels, glazing, lamps and trim. The bus adds an opening passenger door, step and running lights. These are simulated vehicles with fictional plates and designs. The artists are credited for the original meshes and have not endorsed the adaptations.
+
+Run `node taxis3d/pack.cjs` from the source directory to regenerate `taxis3d/fleet.json` from the two GLBs. The ordinary game build reads that prepared data and needs no model download at runtime.
+
+# Private traffic in Twende
+
+Mint publishes these AI-generated meshes and textures under [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/). The original GLBs are in `source/`. All three come directly from Mint.
+
+| Vehicle | Asset page | Source GLB | Near triangles | Far triangles |
+| --- | --- | --- | ---: | ---: |
+| Crossover SUV | [White Crossover SUV](https://mint.gg/free-3d-models/white-crossover-suv) | white-crossover-suv.glb | 18,912 | 3,948 |
+| Four-door saloon | [Realistic Modern Car](https://mint.gg/free-3d-models/realistic-modern-car) | realistic-modern-car.glb | 19,326 | 3,562 |
+| Compact hatchback | [Teal Compact Hatchback](https://mint.gg/free-3d-models/teal-compact-hatchback) | teal-compact-hatchback.glb | 19,954 | 3,426 |
+
+## Changes for Twende
+
+The conversion script aligns and sizes the meshes, smooths normals, separates wheels from each single-piece body, generates simplified meshes with [meshoptimizer](https://github.com/zeux/meshoptimizer) and quantizes vertex data. It packs the original base colour, normal and metallic-roughness textures at 1024, 1024 and 768 pixels square respectively. The game bundles this data in `models.json` for offline use.
+
+`../car-assets.js` shares geometry and texture buffers among traffic and parked cars. The close model uses a body and four wheels that can rotate and steer independently. At about 45 metres each car switches to a single static mesh, apart from lights and contact shadows. The material adds vehicle-specific paint, simulated glass, panel seams, lamps, grille details and Kenyan-style plates.
+
+These generic models approximate the three body types. Their dimensions and wheel geometry are estimates, interiors are opaque, and some panel detail comes from textures.
+
+## Build and verify
+
+The game build already uses the included `models.json`. To regenerate it on macOS with Node.js and the system `sips` tool, run these commands from the directory containing `build.cjs`.
+
+```sh
+npm ci --prefix cars3d --ignore-scripts
+node cars3d/prep.cjs
+```
+
+With the project's Playwright dependencies installed, use the following commands to check both mesh levels, decoding of all nine texture maps, browser errors and external requests. The script saves screenshots in `cars3d/test/`. Set `CHROME_BIN` to your Chrome executable if it differs from the default macOS path.
+
+```sh
+node build.cjs test
+node cars3d/check.cjs test.html
+```
+
+# Toyota Hilux
+
+[**Toyota Hilux Low Poly**](https://sketchfab.com/3d-models/toyota-hilux-low-poly-87dc5e8d45724fe6b4b68b1f432976fc) by [sebodeweb](https://sketchfab.com/sebodeweb), shared under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/).
+
+Twende uses the Sketchfab GLB of the 2014 pickup. The conversion applies the original node transforms, groups geometry by finish, rescales the truck and compresses the geometry and textures. The game adds rolling wheels, Kenyan plates, visible lamps and road reflections. Plates are illustrative.
+
+From the source directory on macOS, use `node pickup/pack.cjs` to repeat the conversion using the supplied GLB and sips. The ordinary build reads the prepared model in hilux.json.
+
+# BMW M3 E30
+
+The player vehicle comes from [[FREE] BMW M3 E30](https://sketchfab.com/3d-models/free-bmw-m3-e30-ac3c7013434e403e8faff87948caf422) by [Martin Trafas (Bexxie)](https://sketchfab.com/Bexxie). The supplied GLB identifies the licence as [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/).
+
+Twende turns the car to face the road, quantizes the geometry, reduces and re-encodes the textures and omits four fully transparent helper planes. The car uses steering and wheel rotation, brake and reverse lights, indicators, weather-sensitive materials, a contact shadow and illustrative Kenyan registration plates. The supplied exterior model has no detailed interior. A window shader adds silhouettes of the driver, mirror and headrests along with rear demister lines. The game provides the separate cockpit view.
+
+The offline build uses `e30/model.json`, so the original GLB is only needed to repeat the conversion. On macOS, from the project directory, run `node e30/pack.cjs /path/to/free_bmw_m3_e30.glb`. The conversion uses Node and the built-in sips utility. Rebuild the game afterwards with `node build.cjs`.
+
+To check the model with Playwright and Chrome, run `node build.cjs test` and `node bmw-check.cjs test.html`. The check exercises the front steering, wheel rotation, fixed callipers and texture loading. It saves the four game camera views and four exterior views for each lighting condition in `field/bmw/`.
+
+-->
