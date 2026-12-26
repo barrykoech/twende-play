@@ -12,6 +12,18 @@
 <meta property="og:image:height" content="810">
 <meta property="og:image:alt" content="Driving the RADI matatu through Westlands in Twende">
 <meta name="twitter:card" content="summary_large_image">
+<script>
+(() => {
+  const version = 'bf89c63aafb02214'
+  const link = new URL(location.href)
+  fetch('./release.txt?t=' + Date.now(), {cache:'no-store'}).then(r => r.ok ? r.text() : '').then(latest => {
+    if (!/^[a-f0-9]{16}$/.test(latest) || latest === version || latest === link.searchParams.get('build')) return
+    if (document.getElementById('cover')?.hidden) return
+    link.searchParams.set('build',latest)
+    location.replace(link.href)
+  }).catch(() => {})
+})()
+</script>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="hud.058cc2d92c4923f0.css">
 <link rel="modulepreload" fetchpriority="high" href="three.9b973601fa9b39f3.js">
