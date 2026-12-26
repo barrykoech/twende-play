@@ -14,7 +14,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <script>
 (() => {
-  const version = '3df4e716445f7029'
+  const version = '21ccd8b19545e1db'
   const link = new URL(location.href)
   fetch('./release.txt?t=' + Date.now(), {cache:'no-store'}).then(r => r.ok ? r.text() : '').then(latest => {
     if (!/^[a-f0-9]{16}$/.test(latest) || latest === version || latest === link.searchParams.get('build')) return
@@ -25,17 +25,12 @@
 })()
 </script>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="hud.93e8a67c8ce2f409.css">
-<link rel="modulepreload" fetchpriority="high" href="three.9b973601fa9b39f3.js">
-<link rel="modulepreload" fetchpriority="high" href="drive.46ec3e30047539ec.js">
-<link rel="preload" href="bmw.8716f2f7d36f9cd0.bin" as="fetch" crossorigin>
-<link rel="preload" href="people.87f7b00b35e29d87.bin" as="fetch" crossorigin>
-<link rel="preload" href="traffic.90ffd59f80c307c9.bin" as="fetch" crossorigin>
-<link rel="preload" href="highway.1bc0d588e1bf640c.bin" as="fetch" crossorigin>
-<link rel="preload" href="matatus.235dd6d3894e684e.bin" as="fetch" crossorigin>
-<link rel="preload" href="lighting.4be5d964e4bf81e4.bin" as="fetch" crossorigin>
-<link rel="preload" href="world.a97908a99ea88b55.bin" as="fetch" crossorigin fetchpriority="high">
-<link rel="preload" href="sound.f732ac6cabb98733.bin" as="fetch" crossorigin></head>
+<script>window.twendePacks=[{"id":"world","size":267851,"length":159163,"url":"world.968a6c390e355189.bin"},{"id":"bmw","size":2315360,"length":973596,"url":"bmw.a07024a255b47ef4.bin"},{"id":"people","size":2281944,"length":817372,"url":"people.4f00b6332accf81a.bin"},{"id":"traffic","size":1316912,"length":749175,"url":"traffic.d9a955009a68ae5e.bin"},{"id":"highway","size":546032,"length":179192,"url":"highway.f0b5a2d85a5c1df3.bin"},{"id":"matatus","size":1048840,"length":300802,"url":"matatus.31c18a4d0ef2764e.bin"},{"id":"lighting","size":890784,"length":425977,"url":"lighting.27ac14f9ec832867.bin"},{"id":"weather","size":406584,"length":364331,"url":"weather.bd455ef9bb99fdc9.bin","late":true},{"id":"sound","size":384048,"length":351872,"url":"sound.10a95ee7743378d1.bin","late":true},{"id":"optics","size":527840,"length":423496,"url":"optics.43be4743c56f3f7b.bin","late":true},{"id":"transit","size":225312,"length":214547,"url":"transit.1a34e8cc0c3d3915.bin","late":true},{"id":"drivers","size":648312,"length":646265,"url":"drivers.c351ae844bc7cd96.bin","late":true},{"id":"paint","size":1017544,"length":999936,"url":"paint.d84ccadde46721f7.bin","late":true},{"id":"street","size":1911416,"length":1879595,"url":"street.58046ed8210eef41.bin","late":true},{"id":"wheels","size":1566840,"length":1512511,"url":"wheels.a4bc45d4f84cf89e.bin","late":true}]</script>
+<link rel="preload" as="script" fetchpriority="high" href="drive.9ef89aee208e618c.js">
+<link rel="stylesheet" href="hud.a9302c7631191f09.css">
+<script>for(const p of window.twendePacks)if(!p.late)p.response=fetch(p.url,{cache:"force-cache",priority:p.id==="world"?"high":"auto"}).catch(()=>null)</script>
+<link rel="preload" as="font" href="inter.7607354f1c7c3aff.woff2" crossorigin>
+<link rel="preload" as="font" href="barlow.3787a5a419171630.woff2" crossorigin></head>
 <body>
 <canvas id="game" aria-label="3D drive from Westlands to Nairobi CBD"></canvas>
 <div id="cover"><div class="logo">TWENDE</div><p id="loading" role="status">Loading Westlands…</p><progress id="download" aria-label="Loading game" max="100"></progress></div>
@@ -112,8 +107,7 @@ High graphics includes temporal smoothing, contact shadows, reflections, bloom a
 <details><summary>Map sources &amp; credits</summary>Route and nearby buildings © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> under <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>, via <a href="https://project-osrm.org/">OSRM</a> and <a href="https://openfreemap.org/">OpenFreeMap</a>. Vector schema © OpenMapTiles, CC BY 4.0. Lane counts, road offsets and selected landmarks use OpenStreetMap data. Street-level references include <a href="https://kartaview.org/details/1159059/1471" target="_blank" rel="noopener">KartaView contributors</a> and local photography. Westlands street references include <a href="https://www.mapillary.com/app/?pKey=2134571237367688" target="_blank" rel="noopener">bmitto on Mapillary</a>. The streets and signs are approximations.<br><br><a href="https://sketchfab.com/3d-models/free-bmw-m3-e30-ac3c7013434e403e8faff87948caf422" target="_blank" rel="noopener">[FREE] BMW M3 E30</a> by Martin Trafas (Bexxie) · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Adapted geometry, textures and materials, animated wheels, lighting and Kenyan plates.<br><br><a href="https://sketchfab.com/3d-models/kenyan-bus-nganya-ba7429ec5c534804bcf02f88f631dd8b">Kenyan Bus/ nganya</a> by oluocharnold2005, <a href="https://sketchfab.com/3d-models/low-poly-2013-toyota-hiace-f83b4ed4d8534efb81def77b6c1b642d">2013 Toyota HiAce</a> by Alvin.Woodly and <a href="https://sketchfab.com/3d-models/toyota-hilux-low-poly-87dc5e8d45724fe6b4b68b1f432976fc">Toyota Hilux</a> by sebodeweb · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Adapted meshes, liveries, lighting, plates and animation.<br><br>HDR lighting adapted from CC0 sky and city panoramas by Greg Zaal with sky edits by Jarod Guest at <a href="https://polyhaven.com/">Poly Haven</a>. Sources and processing notes are in the file credits.<br><br>Motorcycle adapted from <a href="https://sketchfab.com/3d-models/plusar-8a76e4c77c46435ca5371ee10ed2956e">Plusar</a> by raobott. Electric bus adapted from <a href="https://sketchfab.com/3d-models/brisbane-city-scania-l94ub-bus-rhd-free-8f41b49ba5344d3a8391a4c0d144d8e8">Brisbane City Scania L94UB Bus (RHD)</a> by Jotrain Models. Both under the <a href="https://sketchfab.com/licenses">Sketchfab Standard License</a>.<br><br>Crowd audio adapted from <a href="https://soundbible.com/2163-Party-Crowd.html">Party Crowd</a> by Daniel Simion, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Edited, filtered and looped.<br><br>Pedestrians from <a href="https://github.com/memoriesrohit/avatar-studio">Avatar Studio</a> and the Microsoft Rocketbox Avatar Library © 2020 Microsoft, MIT. Three additional AI-generated cars from <a href="https://mint.gg/free-3d-models">Mint</a>, CC0.<br><br> The optional comparison link opens Google Maps online. For play only. <br><br>Elevation smoothed for play via <a href="https://open-meteo.com/en/docs/elevation-api">Open-Meteo</a>, produced using Copernicus WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. Three.js r170 · Inter and Barlow Condensed, SIL OFL. Full notices in file source.</details>
 </dialog>
 <script>window.addEventListener('error',function(){document.getElementById('loading').textContent='Could not start the drive. Open in a current browser with WebGL 2 enabled.'})</script>
-<script>window.twendePacks=[{"id":"bmw","size":5237992,"url":"bmw.8716f2f7d36f9cd0.bin"},{"id":"people","size":2868648,"url":"people.87f7b00b35e29d87.bin"},{"id":"traffic","size":3122904,"url":"traffic.90ffd59f80c307c9.bin"},{"id":"highway","size":739664,"url":"highway.1bc0d588e1bf640c.bin"},{"id":"matatus","size":1048608,"url":"matatus.235dd6d3894e684e.bin"},{"id":"lighting","size":1297328,"url":"lighting.4be5d964e4bf81e4.bin"},{"id":"world","size":1051328,"url":"world.a97908a99ea88b55.bin"},{"id":"sound","size":384048,"url":"sound.f732ac6cabb98733.bin"}]</script>
-<script type="module" src="drive.46ec3e30047539ec.js"></script>
+<script defer src="drive.9ef89aee208e618c.js"></script>
 </body></html>
 
 <!--
