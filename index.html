@@ -1,20 +1,20 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no,viewport-fit=cover">
-<title>Twende · Westlands to Kikuyu</title>
-<meta name="description" content="Drive a Kenyan matatu or BMW M3 from Westlands to Kikuyu on Waiyaki Way. Play in your browser.">
+<title>Twende · Westlands to Nairobi CBD</title>
+<meta name="description" content="Drive the BMW M3 E30 from Westlands to Nairobi CBD alongside matatus, bikes and electric buses. Play in your browser.">
 <meta name="robots" content="noindex">
-<meta property="og:title" content="Twende · Westlands to Kikuyu">
+<meta property="og:title" content="Twende · Westlands to Nairobi CBD">
 <meta property="og:description" content="Drive through Nairobi in daylight, rain or after dark.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://barrykoech.github.io/twende-play/">
-<meta property="og:image" content="https://barrykoech.github.io/twende-play/westlands.jpg">
+<meta property="og:image" content="https://barrykoech.github.io/twende-play/westlands.jpg?cbd">
 <meta property="og:image:width" content="1440">
 <meta property="og:image:height" content="810">
-<meta property="og:image:alt" content="Driving the RADI matatu through Westlands in Twende">
+<meta property="og:image:alt" content="BMW M3 E30 following an electric bus and a boda boda in Westlands">
 <meta name="twitter:card" content="summary_large_image">
 <script>
 (() => {
-  const version = 'bf89c63aafb02214'
+  const version = '3df4e716445f7029'
   const link = new URL(location.href)
   fetch('./release.txt?t=' + Date.now(), {cache:'no-store'}).then(r => r.ok ? r.text() : '').then(latest => {
     if (!/^[a-f0-9]{16}$/.test(latest) || latest === version || latest === link.searchParams.get('build')) return
@@ -25,17 +25,19 @@
 })()
 </script>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="hud.058cc2d92c4923f0.css">
+<link rel="stylesheet" href="hud.93e8a67c8ce2f409.css">
 <link rel="modulepreload" fetchpriority="high" href="three.9b973601fa9b39f3.js">
-<link rel="modulepreload" fetchpriority="high" href="drive.eef09a210895239b.js">
+<link rel="modulepreload" fetchpriority="high" href="drive.46ec3e30047539ec.js">
+<link rel="preload" href="bmw.8716f2f7d36f9cd0.bin" as="fetch" crossorigin>
 <link rel="preload" href="people.87f7b00b35e29d87.bin" as="fetch" crossorigin>
 <link rel="preload" href="traffic.90ffd59f80c307c9.bin" as="fetch" crossorigin>
+<link rel="preload" href="highway.1bc0d588e1bf640c.bin" as="fetch" crossorigin>
 <link rel="preload" href="matatus.235dd6d3894e684e.bin" as="fetch" crossorigin>
 <link rel="preload" href="lighting.4be5d964e4bf81e4.bin" as="fetch" crossorigin>
-<link rel="preload" href="world.14f09fbdfaeae904.bin" as="fetch" crossorigin fetchpriority="high">
+<link rel="preload" href="world.a97908a99ea88b55.bin" as="fetch" crossorigin fetchpriority="high">
 <link rel="preload" href="sound.f732ac6cabb98733.bin" as="fetch" crossorigin></head>
 <body>
-<canvas id="game" aria-label="3D drive on Waiyaki Way"></canvas>
+<canvas id="game" aria-label="3D drive from Westlands to Nairobi CBD"></canvas>
 <div id="cover"><div class="logo">TWENDE</div><p id="loading" role="status">Loading Westlands…</p><progress id="download" aria-label="Loading game" max="100"></progress></div>
 <section id="wreck" aria-labelledby="wasted" role="dialog" aria-modal="true" hidden>
 <h1 id="wasted">WASTED</h1>
@@ -46,10 +48,10 @@
   <h1 class="logo">TWENDE</h1>
   <button id="menuSound" aria-label="Game sound" aria-pressed="true"></button>
   <div class="driveSetup">
-   <div class="routeTitle"><h2>Waiyaki Way</h2><span id="tripDistance" aria-live="polite"></span></div>
+   <div class="routeTitle"><h2>Nairobi</h2><span id="tripDistance" aria-live="polite"></span></div>
    <div class="routeFields">
-    <label><span>Start location</span><select id="tripFrom"></select></label>
-    <label><span>Destination</span><select id="tripTo"><option value="west">Kikuyu Bus Park</option><option value="east">GTC Towers</option></select></label>
+    <div><span>Start</span><strong id="tripFrom">Westlands</strong></div>
+    <div><span>Destination</span><strong id="tripTo">Nairobi CBD · City Hall Way</strong></div>
    </div>
    <div class="chooseWeather" role="group" aria-label="Conditions">
     <h3>Conditions</h3>
@@ -57,10 +59,7 @@
    </div>
   </div>
   <div class="chooseRide" role="group" aria-label="Vehicle">
-   <button id="prevRide" aria-label="Previous vehicle" aria-keyshortcuts="ArrowLeft"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
-   <div class="rideLabel" aria-live="polite"><strong id="rideTitle"></strong><span id="rideType"></span></div>
-   <button id="nextRide" aria-label="Next vehicle" aria-keyshortcuts="ArrowRight"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
-   <div id="rideTracks"></div>
+   <div class="rideLabel"><strong id="rideTitle">BMW M3 E30</strong><span id="rideType">Sports saloon</span></div>
   </div>
   <div class="beginDrive">
    <button id="startDrive" aria-keyshortcuts="Enter">Start drive <svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
@@ -74,7 +73,7 @@
 <div class="top">
 <div id="nav"><div id="navicon"></div><div><div id="maneuver">Westlands roundabout</div><div id="sub">Westlands</div></div></div>
 <div id="toolbar">
-<button class="round" id="quickVehicle" title="V change vehicle · B BMW M3 E30" aria-label="Change vehicle and restart here"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="16" rx="4"/><path d="M4 12h16M8 16h1m6 0h1M7 19v2m10-2v2M8 6h8"/></svg></button>
+
 <button class="round" id="cruise" title="Auto drive (J)" aria-label="Auto drive" aria-pressed="false"></button>
 <button class="round" id="camera" title="Change camera (C)" aria-label="Change camera"></button>
 <button class="round" id="conditions" title="Change light and weather (T)" aria-label="Change light and weather"></button>
@@ -82,7 +81,7 @@
 <button class="round" id="mapToggle" title="Route and checkpoints (Tab)" aria-label="Route and checkpoints"></button>
 <button class="round" id="pause" title="Pause and settings (Esc)" aria-label="Pause and settings"></button>
 </div></div>
-<div id="progress"><div class="routeLabel"><span id="destination">Kikuyu Bus Park</span><span id="remaining"></span></div><div class="line"><div id="fill"></div></div></div>
+<div id="progress"><div class="routeLabel"><span id="destination">Nairobi CBD</span><span id="remaining"></span></div><div class="line"><div id="fill"></div></div></div>
 <div id="line105"><div class="svc"><strong id="stageName"></strong><span id="aboard"></span></div><div id="stageAction"></div><div id="serviceBar"></div></div>
 <div class="bottom">
 <button id="mapBtn" aria-label="Open route and checkpoints" title="Route map (Tab)"><canvas id="mini" width="490" height="490"></canvas><div id="locality"></div></button>
@@ -95,26 +94,26 @@
 </div>
 <canvas id="dial" width="480" height="20"></canvas><div id="speed">0</div><div id="unit">KM/H</div><div id="gear">N</div></div>
 </div>
-<div id="hint"><span><kbd>W</kbd> Gas</span><span><kbd>A</kbd> <kbd>D</kbd> Steer</span><span><kbd>S</kbd> Brake</span><span><kbd>J</kbd> Auto drive</span><span><kbd>V</kbd> Change vehicle</span></div>
+<div id="hint"><span><kbd>W</kbd> Gas</span><span><kbd>A</kbd> <kbd>D</kbd> Steer</span><span><kbd>S</kbd> Brake</span><span><kbd>J</kbd> Auto drive</span><span><kbd>H</kbd> Horn</span></div>
 <div id="tag" hidden></div><div id="notice" hidden></div>
 <button id="recover" hidden>Obstacle · Reverse or tap to recover</button><button hidden id="reveal" title="Show the location and map (N)">Reveal location</button>
 <div id="touch"><div><button data-key="KeyA" aria-label="Steer left">❮</button><button data-key="KeyD" aria-label="Steer right">❯</button></div><div><button data-key="Space" id="slide" aria-label="Handbrake">HAND<br>BRAKE</button><button data-key="KeyS">BRAKE</button><button id="gas" data-key="KeyW">GAS</button></div></div>
 </main>
 <div id="exposure" role="group" aria-label="The Mall · Street camera" hidden><button data-light="day">Daylight</button><button data-light="rain">Rain</button><button data-light="night">Night</button><button id="backToCar" title="Back to driving (L)">Drive ↗</button></div>
 <dialog id="menu"><div class="dtop"><div class="logo">TWENDE</div><small id="mode">PAUSED</small></div>
-<h1 id="headline">Westlands to Kikuyu</h1><p id="blurb"></p>
+<h1 id="headline">Westlands to Nairobi CBD</h1><p id="blurb"></p>
 <canvas id="overview" width="960" height="286"></canvas>
 <div id="compare"><span id="placeLabel"></span><button id="studyView" title="Inspect The Mall from Ring Road (L)">View The Mall</button><a id="photoRef" hidden target="_blank" rel="noopener noreferrer"></a><a id="street" target="_blank" rel="noopener noreferrer" title="View the nearest available Google Street View panorama online">Compare in Street View ↗</a></div>
 <section id="select"><div class="checkpoint-head"><small>JUMP TO A CHECKPOINT</small><button id="mystery" title="Start at a random checkpoint with navigation hidden">Guess the location</button></div><div id="jumps"></div></section>
-<div class="drow" id="settings"><button id="vehicle" class="alt" title="Switch vehicle and restart at your current location"></button><button id="direction" class="alt"></button><button class="alt" id="rain" title="Cycle daylight, rain and night (T)"></button><button class="alt" id="guidance" title="Toggle map and route guidance (N)"></button><button class="alt" id="assist"></button><button class="alt" id="quality"></button><button class="alt" id="motionBlur" title="Motion blur on High graphics"></button><button class="alt" id="bumps" aria-pressed="true" title="Estimated positions near Nairobi School, Kangemi, Kinoo and Regen">Approximate speed bumps · On</button><button class="alt" id="showFps" aria-pressed="false" aria-keyshortcuts="I">Show FPS</button></div>
+<div class="drow" id="settings"><button class="alt" id="rain" title="Cycle daylight, rain and night (T)"></button><button class="alt" id="guidance" title="Toggle map and route guidance (N)"></button><button class="alt" id="assist"></button><button class="alt" id="quality"></button><button class="alt" id="motionBlur" title="Motion blur on High graphics"></button><button class="alt" id="bumps" aria-pressed="true" hidden>Approximate speed bumps · On</button><button class="alt" id="showFps" aria-pressed="false" aria-keyshortcuts="I">Show FPS</button></div>
 <div class="drow"><button class="alt" id="newDrive">New drive</button><button class="alt" id="reset">Restart drive</button><button class="primary" id="resume">Resume</button></div>
 <details id="tips"><summary>Controls &amp; driving guide</summary>
-High graphics includes temporal smoothing, contact shadows, reflections, bloom and optional motion blur. Low graphics reduces resolution and skips the extra screen effects. Wheel movement follows grass, dirt, paving and road damage. Potholes are simulated. Optional speed bumps mark reported areas with estimated positions.<br><br>H sound the horn · G flash high beams for half a second · Both ask traffic ahead to give way when clear. B drive the BMW M3 E30 · V change vehicle at your position and restart passenger service · W / ↑ accelerate · S / ↓ brake, then hold to reverse · A D / ← → steer · Space handbrake · N show or hide navigation · T cycle daylight, rain and night · I frame rate and frame times · L inspect The Mall in the Westlands section and return to your vehicle · Q / E look left or right · R repair and recover · Severe impacts can end the drive. R or Enter to drive again · C chase, bonnet, rally or cockpit view · J auto drive · M audio · Tab map · F fullscreen · Esc pause. On touch, slide one thumb to steer and hold a pedal with the other. Tap Pause and Show FPS to check frame rate.<br><br>Choose Guess the location for a random start with the map hidden. Press N or tap Reveal location to check where you are.<br><br>Stop at the left kerb beside a stage for 4 seconds to let passengers alight and board. The amber dots on the map show the stages. J runs the service automatically. Follow the lime line on the map. Driving assist follows bends and slows for traffic. New drives start with assist off. You control steering, acceleration and braking. Drive over low kerbs and onto verges or side roads. Grass and dirt reduce grip. Hold a steering key to cross the verge even with assist on. Turn back onto the route to continue. Reverse away from a solid wall or press R to recover. Collisions slow the vehicles. Severe damage reduces power until repaired. Auto drive controls steering and speed until you touch a driving key. The most detail is along the mapped route.</details>
-<details><summary>Map sources &amp; credits</summary>Route and nearby buildings © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> under <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>, via <a href="https://project-osrm.org/">OSRM</a> and <a href="https://openfreemap.org/">OpenFreeMap</a>. Vector schema © OpenMapTiles, CC BY 4.0. The <a href="https://www.openstreetmap.org/way/1595340461">Gitaru loop</a> is treated as open for simulation. Lane counts, road offsets and selected landmarks use OpenStreetMap data. Street-level references include <a href="https://kartaview.org/details/1159059/1471" target="_blank" rel="noopener">KartaView contributors</a> and local photography. Westlands street references include <a href="https://www.mapillary.com/app/?pKey=2134571237367688" target="_blank" rel="noopener">bmitto on Mapillary</a>. The streets and signs are approximations.<br><br><a href="https://sketchfab.com/3d-models/free-bmw-m3-e30-ac3c7013434e403e8faff87948caf422" target="_blank" rel="noopener">[FREE] BMW M3 E30</a> by Martin Trafas (Bexxie) · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Adapted geometry, textures and materials, animated wheels, lighting and Kenyan plates.<br><br><a href="https://sketchfab.com/3d-models/kenyan-bus-nganya-ba7429ec5c534804bcf02f88f631dd8b">Kenyan Bus/ nganya</a> by oluocharnold2005, <a href="https://sketchfab.com/3d-models/low-poly-2013-toyota-hiace-f83b4ed4d8534efb81def77b6c1b642d">2013 Toyota HiAce</a> by Alvin.Woodly and <a href="https://sketchfab.com/3d-models/toyota-hilux-low-poly-87dc5e8d45724fe6b4b68b1f432976fc">Toyota Hilux</a> by sebodeweb · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Adapted meshes, liveries, lighting, plates and animation.<br><br>HDR lighting adapted from CC0 sky and city panoramas by Greg Zaal with sky edits by Jarod Guest at <a href="https://polyhaven.com/">Poly Haven</a>. Sources and processing notes are in the file credits.<br><br>Crowd audio adapted from <a href="https://soundbible.com/2163-Party-Crowd.html">Party Crowd</a> by Daniel Simion, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Edited, filtered and looped.<br><br>Pedestrians from <a href="https://github.com/memoriesrohit/avatar-studio">Avatar Studio</a> and the Microsoft Rocketbox Avatar Library © 2020 Microsoft, MIT. Three additional AI-generated cars from <a href="https://mint.gg/free-3d-models">Mint</a>, CC0.<br><br> The optional comparison link opens Google Maps online. For play only. <br><br>Elevation smoothed for play via <a href="https://open-meteo.com/en/docs/elevation-api">Open-Meteo</a>, produced using Copernicus WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. Three.js r170 · Inter and Barlow Condensed, SIL OFL. Full notices in file source.</details>
+High graphics includes temporal smoothing, contact shadows, reflections, bloom and optional motion blur. Low graphics reduces resolution and skips the extra screen effects. Wheel movement follows grass, dirt, paving and road damage. Potholes are simulated. <br><br>H sound the horn · G flash high beams for half a second · Both ask traffic ahead to give way when clear. W / ↑ accelerate · S / ↓ brake, then hold to reverse · A D / ← → steer · Space handbrake · N show or hide navigation · T cycle daylight, rain and night · I frame rate and frame times · L inspect The Mall in the Westlands section and return to your vehicle · Q / E look left or right · R repair and recover · Severe impacts can end the drive. R or Enter to drive again · C chase, bonnet, rally or cockpit view · J auto drive · M audio · Tab map · F fullscreen · Esc pause. On touch, slide one thumb to steer and hold a pedal with the other. Tap Pause and Show FPS to check frame rate.<br><br>Choose Guess the location for a random start with the map hidden. Press N or tap Reveal location to check where you are.<br><br>Follow the lime line on the map. Driving assist follows bends and slows for traffic. New drives start with assist off. You control steering, acceleration and braking. Drive over low kerbs and onto verges or side roads. Grass and dirt reduce grip. Hold a steering key to cross the verge even with assist on. Turn back onto the route to continue. Reverse away from a solid wall or press R to recover. Collisions slow the vehicles. Severe damage reduces power until repaired. Auto drive controls steering and speed until you touch a driving key. The most detail is along the mapped route.</details>
+<details><summary>Map sources &amp; credits</summary>Route and nearby buildings © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> under <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>, via <a href="https://project-osrm.org/">OSRM</a> and <a href="https://openfreemap.org/">OpenFreeMap</a>. Vector schema © OpenMapTiles, CC BY 4.0. Lane counts, road offsets and selected landmarks use OpenStreetMap data. Street-level references include <a href="https://kartaview.org/details/1159059/1471" target="_blank" rel="noopener">KartaView contributors</a> and local photography. Westlands street references include <a href="https://www.mapillary.com/app/?pKey=2134571237367688" target="_blank" rel="noopener">bmitto on Mapillary</a>. The streets and signs are approximations.<br><br><a href="https://sketchfab.com/3d-models/free-bmw-m3-e30-ac3c7013434e403e8faff87948caf422" target="_blank" rel="noopener">[FREE] BMW M3 E30</a> by Martin Trafas (Bexxie) · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Adapted geometry, textures and materials, animated wheels, lighting and Kenyan plates.<br><br><a href="https://sketchfab.com/3d-models/kenyan-bus-nganya-ba7429ec5c534804bcf02f88f631dd8b">Kenyan Bus/ nganya</a> by oluocharnold2005, <a href="https://sketchfab.com/3d-models/low-poly-2013-toyota-hiace-f83b4ed4d8534efb81def77b6c1b642d">2013 Toyota HiAce</a> by Alvin.Woodly and <a href="https://sketchfab.com/3d-models/toyota-hilux-low-poly-87dc5e8d45724fe6b4b68b1f432976fc">Toyota Hilux</a> by sebodeweb · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Adapted meshes, liveries, lighting, plates and animation.<br><br>HDR lighting adapted from CC0 sky and city panoramas by Greg Zaal with sky edits by Jarod Guest at <a href="https://polyhaven.com/">Poly Haven</a>. Sources and processing notes are in the file credits.<br><br>Motorcycle adapted from <a href="https://sketchfab.com/3d-models/plusar-8a76e4c77c46435ca5371ee10ed2956e">Plusar</a> by raobott. Electric bus adapted from <a href="https://sketchfab.com/3d-models/brisbane-city-scania-l94ub-bus-rhd-free-8f41b49ba5344d3a8391a4c0d144d8e8">Brisbane City Scania L94UB Bus (RHD)</a> by Jotrain Models. Both under the <a href="https://sketchfab.com/licenses">Sketchfab Standard License</a>.<br><br>Crowd audio adapted from <a href="https://soundbible.com/2163-Party-Crowd.html">Party Crowd</a> by Daniel Simion, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Edited, filtered and looped.<br><br>Pedestrians from <a href="https://github.com/memoriesrohit/avatar-studio">Avatar Studio</a> and the Microsoft Rocketbox Avatar Library © 2020 Microsoft, MIT. Three additional AI-generated cars from <a href="https://mint.gg/free-3d-models">Mint</a>, CC0.<br><br> The optional comparison link opens Google Maps online. For play only. <br><br>Elevation smoothed for play via <a href="https://open-meteo.com/en/docs/elevation-api">Open-Meteo</a>, produced using Copernicus WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. Three.js r170 · Inter and Barlow Condensed, SIL OFL. Full notices in file source.</details>
 </dialog>
 <script>window.addEventListener('error',function(){document.getElementById('loading').textContent='Could not start the drive. Open in a current browser with WebGL 2 enabled.'})</script>
-<script>window.twendePacks=[{"id":"bmw","size":5237992,"url":"bmw.8716f2f7d36f9cd0.bin"},{"id":"people","size":2868648,"url":"people.87f7b00b35e29d87.bin"},{"id":"traffic","size":3122904,"url":"traffic.90ffd59f80c307c9.bin"},{"id":"matatus","size":1048608,"url":"matatus.235dd6d3894e684e.bin"},{"id":"lighting","size":1297328,"url":"lighting.4be5d964e4bf81e4.bin"},{"id":"world","size":872920,"url":"world.14f09fbdfaeae904.bin"},{"id":"sound","size":384048,"url":"sound.f732ac6cabb98733.bin"}]</script>
-<script type="module" src="drive.eef09a210895239b.js"></script>
+<script>window.twendePacks=[{"id":"bmw","size":5237992,"url":"bmw.8716f2f7d36f9cd0.bin"},{"id":"people","size":2868648,"url":"people.87f7b00b35e29d87.bin"},{"id":"traffic","size":3122904,"url":"traffic.90ffd59f80c307c9.bin"},{"id":"highway","size":739664,"url":"highway.1bc0d588e1bf640c.bin"},{"id":"matatus","size":1048608,"url":"matatus.235dd6d3894e684e.bin"},{"id":"lighting","size":1297328,"url":"lighting.4be5d964e4bf81e4.bin"},{"id":"world","size":1051328,"url":"world.a97908a99ea88b55.bin"},{"id":"sound","size":384048,"url":"sound.f732ac6cabb98733.bin"}]</script>
+<script type="module" src="drive.46ec3e30047539ec.js"></script>
 </body></html>
 
 <!--
@@ -476,5 +475,17 @@ Twende turns the car to face the road, quantizes the geometry, reduces and re-en
 The offline build uses `e30/model.json`, so the original GLB is only needed to repeat the conversion. On macOS, from the project directory, run `node e30/pack.cjs /path/to/free_bmw_m3_e30.glb`. The conversion uses Node and the built-in sips utility. Rebuild the game afterwards with `node build.cjs`.
 
 To check the model with Playwright and Chrome, run `node build.cjs test` and `node bmw-check.cjs test.html`. The check exercises the front steering, wheel rotation, fixed callipers and texture loading. It saves the four game camera views and four exterior views for each lighting condition in `field/bmw/`.
+
+# Westlands to Nairobi CBD
+
+New map data © OpenStreetMap contributors under ODbL 1.0. Streets, civic landmarks, parks and building envelopes are derived from https://api.openstreetmap.org/api/0.6/map.json?bbox=36.807,-1.292,36.826,-1.270
+Routing via OSRM. The original coordinates and route source URLs are in assets/world.json. Additional grade samples from Open-Meteo use Copernicus DEM GLO-90. Geometry, vegetation, lane transitions and façades are illustrative. Height data come from tags for 16 of the new building footprints, levels for 66, and building parts for 22. The remaining 308 heights are estimated. Background buildings are simplified.
+
+Highway vehicles adapted from GLBs provided by the project owner. Both files identify the Sketchfab Standard License at https://sketchfab.com/licenses in their metadata. The models remain the work of their original creators. Do not offer the models as standalone assets.
+
+- Plusar by raobott, https://sketchfab.com/3d-models/plusar-8a76e4c77c46435ca5371ee10ed2956e
+  Simplified and repacked mesh, new texture atlas, animated wheels, lights, local plate, helmeted rider and reflective vest.
+- Brisbane City Scania L94UB Bus (RHD) by Jotrain Models, https://sketchfab.com/3d-models/brisbane-city-scania-l94ub-bus-rhd-free-8f41b49ba5344d3a8391a4c0d144d8e8
+  Simplified and repacked mesh, fictional Twende electric bus conversion, route display, rooftop equipment, opening entrance doors, wheels and lighting.
 
 -->
